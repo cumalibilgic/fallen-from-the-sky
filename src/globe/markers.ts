@@ -5,22 +5,23 @@ import { toVector } from "../geo";
 export interface Filter { hidden: Set<Group>; witnessedOnly: boolean }
 
 const vertex = /* glsl */ `
-  attribute vec3 aColor; attribute float aSize; attribute float aFell; attribute float aShow;
-  uniform float uScale, uZoom;
-  varying vec3 vColor; varying float vFell; varying float vAlpha;
+  attribute vec3 aColor; attribute float aSize; attribute float aFell; attribute float aShow; attribute float aBorn;
+  uniform float uScale, uZoom, uTime;
+  varying vec3 vColor; varying float vFell; varying float vAlpha; varying float vFlash;
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     float facing = dot(normalize(world.xyz), normalize(cameraPosition - world.xyz));
     vAlpha = smoothstep(0.02, 0.22, facing) * aShow;
     vColor = aColor; vFell = aFell;
+    vFlash = exp(-max(uTime - aBorn, 0.0) * 2.6);
     gl_Position = vAlpha <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * world;
-    gl_PointSize = aSize * uScale * uZoom * mix(1.0, 2.6, aFell);
+    gl_PointSize = aSize * uScale * uZoom * mix(1.0, 2.6, aFell) * (1.0 + vFlash * 4.0);
   }`;
 
 // Seen falling: a bright core with a halo. Found later: a small open ring, no light of its own.
 const fragment = /* glsl */ `
   uniform float uDim;
-  varying vec3 vColor; varying float vFell; varying float vAlpha;
+  varying vec3 vColor; varying float vFell; varying float vAlpha; varying float vFlash;
   void main() {
     float r = length(gl_PointCoord - 0.5) * 2.0;
     if (r > 1.0) discard;
@@ -28,7 +29,8 @@ const fragment = /* glsl */ `
     if (vFell > 0.5) {
       float core = smoothstep(0.42, 0.26, r);
       a = core * 0.9 + 0.34 * pow(1.0 - r, 2.2);
-      c = mix(vColor, vec3(1.0, 0.97, 0.90), smoothstep(0.20, 0.0, r) * 0.55);
+      c = mix(vColor, vec3(1.0, 0.97, 0.90), smoothstep(0.20, 0.0, r) * 0.55 + vFlash * 0.4);
+      a += vFlash * 0.7 * pow(1.0 - r, 1.6);
     } else {
       a = smoothstep(1.0, 0.8, r) * mix(0.22, 0.72, smoothstep(0.42, 0.72, r));
     }
@@ -41,8 +43,11 @@ export class Markers {
   private readonly positions: Float32Array;
   private readonly show: Float32Array;
   private readonly sizes: Float32Array;
-  private readonly uniforms = { uScale: { value: 1 }, uZoom: { value: 1 }, uDim: { value: 1 } };
+  private readonly uniforms = { uScale: { value: 1 }, uZoom: { value: 1 }, uDim: { value: 1 }, uTime: { value: 0 } };
   private readonly attributes: BufferAttribute[] = [];
+  private readonly born: BufferAttribute[] = [];
+  private rule: Filter = { hidden: new Set(), witnessedOnly: false };
+  private year: number | null = null;
 
   constructor(private readonly sites: Site[]) {
     const n = sites.length;
@@ -73,11 +78,15 @@ export class Markers {
         .setAttribute("aSize", take(this.sizes, 1))
         .setAttribute("aFell", new BufferAttribute(new Float32Array(pick.length).fill(Number(fell)), 1))
         .setAttribute("aShow", show);
+      const born = new BufferAttribute(new Float32Array(pick.length).fill(-1e3), 1);
+      geometry.setAttribute("aBorn", born);
+      this.born.push(born);
       this.attributes.push(show);
       this.picks.push(pick);
       const points = new Points(geometry, new ShaderMaterial({
         vertexShader: vertex, fragmentShader: fragment, uniforms: this.uniforms,
-        transparent: true, depthWrite: false, blending: NormalBlending,
+        // The shader hides the far side itself. A depth test would cut dots in half where the globe curves away.
+        transparent: true, depthWrite: false, depthTest: false, blending: NormalBlending,
       }));
       points.frustumCulled = false;
       points.renderOrder = fell ? 3 : 2;
@@ -87,18 +96,31 @@ export class Markers {
   }
   private readonly picks: number[][] = [];
 
-  filter({ hidden, witnessedOnly }: Filter) {
+  filter(rule: Filter) { this.rule = rule; this.apply(false); }
+
+  /** Shows only falls seen up to a year; null shows everything. With `flash`, new arrivals light up. */
+  setYear(year: number | null, flash: boolean) { this.year = year; this.apply(flash); }
+
+  private apply(flash: boolean) {
+    const { hidden, witnessedOnly } = this.rule, year = this.year;
+    const before = flash ? this.show.slice() : null;
     this.sites.forEach((s, i) => {
       // A site stays while any of its stones passes the filter.
-      this.show[i] = Number(s.members.some((m) => !hidden.has(GROUP_OF[m.kind]) && (!witnessedOnly || m.fell)));
+      this.show[i] = Number(s.members.some((m) => !hidden.has(GROUP_OF[m.kind]) && (year === null ? !witnessedOnly || m.fell : m.fell && m.year! <= year)));
     });
     this.attributes.forEach((a, k) => {
-      this.picks[k].forEach((i, j) => ((a.array as Float32Array)[j] = this.show[i]));
-      a.needsUpdate = true;
+      const born = this.born[k];
+      this.picks[k].forEach((i, j) => {
+        (a.array as Float32Array)[j] = this.show[i];
+        if (!before) (born.array as Float32Array)[j] = -1e3;
+        else if (!before[i] && this.show[i]) (born.array as Float32Array)[j] = this.uniforms.uTime.value;
+      });
+      a.needsUpdate = born.needsUpdate = true;
     });
   }
 
-  update(distance: number, pixelRatio: number, dim: number) {
+  update(distance: number, pixelRatio: number, dim: number, seconds: number) {
+    this.uniforms.uTime.value = seconds;
     this.uniforms.uScale.value = pixelRatio;
     this.uniforms.uZoom.value = Math.min(2.1, Math.max(0.8, 1.55 / Math.max(0.35, distance - 1) ** 0.55));
     this.uniforms.uDim.value = dim;

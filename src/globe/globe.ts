@@ -37,6 +37,7 @@ export class Globe {
   private move?: Move;
   private selected: Vector3 | null = null;
   private last = 0;
+  private heading: Vector3 | null = null;
   private dim = 1;
   /** Room taken by the interface, in pixels; the globe is centred in what is left. */
   private inset = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -54,7 +55,7 @@ export class Globe {
       enablePan: false, enableDamping: true, dampingFactor: 0.07, minDistance: MIN, maxDistance: MAX,
       autoRotate: !calm(), autoRotateSpeed: 0.28,
     });
-    this.controls.addEventListener("start", () => (this.controls.autoRotate = false));
+    this.controls.addEventListener("start", () => { this.controls.autoRotate = false; this.heading = null; });
     this.bindPointer();
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!);
     this.resize();
@@ -76,6 +77,28 @@ export class Globe {
   }
 
   filter(f: Filter) { this.markers?.filter(f); }
+
+  setYear(year: number | null, flash = false) { this.markers?.setYear(year, flash); }
+
+  /** Steps back to show the whole globe from where it is, or from above a longitude. */
+  overview(lon?: number) {
+    this.stopFall();
+    this.controls.autoRotate = false;
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    const room = Math.min(w, h - this.inset.top - this.inset.bottom) * 0.94;
+    // Distance at which a sphere of radius 1 fills the free room.
+    const half = Math.atan(Math.tan((this.camera.fov * Math.PI) / 360) * (room / h));
+    const at = Math.atan2(this.camera.position.x, this.camera.position.z) * (180 / Math.PI);
+    void this.go(toVector(20, lon ?? at, Math.min(MAX, 1 / Math.sin(half))), new Vector3(), 1.2);
+  }
+
+  /** Turns gently towards a place until the visitor takes over; null lets go. */
+  follow(at: { lat: number; lon: number }[] | null, weight = 0.3) {
+    if (!at) { this.heading = null; return; }
+    if (this.calm()) return;
+    const mean = at.reduce((v, p) => v.add(toVector(p.lat, p.lon)), new Vector3()).normalize();
+    this.heading = (this.heading ?? this.camera.position.clone().normalize()).lerp(mean, weight).normalize();
+  }
 
   setInset(inset: Partial<Globe["inset"]>) { Object.assign(this.inset, inset); }
 
@@ -154,6 +177,10 @@ export class Globe {
     const dt = Math.min(0.05, (now - this.last) / 1000 || 0);
     this.last = now;
     this.step(dt);
+    if (this.heading && !this.move && !this.falling) {
+      const p = this.camera.position, turn = Math.atan2(this.heading.x, this.heading.z) - Math.atan2(p.x, p.z);
+      p.applyAxisAngle(NORTH, Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 0.9));
+    }
     if (this.controls.enabled) {
       this.controls.rotateSpeed = 0.75 * Math.min(1, (this.camera.position.length() - 1) / 1.6 + 0.08);
       this.controls.update();
@@ -171,7 +198,7 @@ export class Globe {
     this.camera.updateMatrixWorld();
     const key = new Vector3(-0.55, 0.6, 0.58).applyQuaternion(this.camera.quaternion).normalize();
     this.earth.setKey(key);
-    this.markers?.update(this.camera.position.length(), this.renderer.getPixelRatio(), this.dim);
+    this.markers?.update(this.camera.position.length(), this.renderer.getPixelRatio(), this.dim, now / 1000);
     this.hover();
     this.track();
     this.renderer.render(this.scene, this.camera);
