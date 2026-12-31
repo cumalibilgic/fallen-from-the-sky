@@ -1,7 +1,7 @@
 """Natural Earth shaded relief (SR_50M.tif) + land outline -> public/textures/relief.webp.
 
 One grey image: 0 is ocean, 40-255 is land relief. Needs Pillow.
-Download SR_50M.zip from naturalearthdata.com and unpack it into .cache/ first.
+Download https://naturalearth.s3.amazonaws.com/50m_raster/SR_50M.zip and unpack it into .cache/ first.
 """
 import json
 from pathlib import Path
