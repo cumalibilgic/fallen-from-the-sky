@@ -89,7 +89,7 @@ const tests = {
     await clickNow(page, ".stories li:nth-child(2) button");
     await page.waitForTimeout(700);
     assert.equal(await page.locator("body.is-falling").count(), 1);
-    assert.match(await page.locator(".fall-bar").innerText(), /Sylacauga/);
+    assert.match(await page.locator(".fall-bar").innerText(), /Peekskill/);
     await page.goBack();
     await page.waitForSelector("body:not(.is-falling)", { timeout: 3000 });
     assert.match(await heading(page), /Fallen from/);
@@ -117,8 +117,34 @@ const tests = {
     const ask = async (y) => { await page.fill("#year", y); await page.keyboard.press("Enter"); return page.locator(".result").innerText(); };
     assert.match(await ask("1954"), /Sylacauga/);
     assert.match(await ask("2005"), /No witnessed fall[\s\S]*2004[\s\S]*2006/);
-    assert.match(await ask("2015"), /Sariçiçek[\s\S]*ends in 2013/);
+    assert.match(await ask("2018"), /Hamburg[\s\S]*could not confirm where they fell: .*Ozerki/);
+    await page.selectOption("#day", "15");
+    await page.selectOption("#month", "2");
+    assert.match(await ask("1990"), /Fell on 15 February[\s\S]*Chelyabinsk/);
     assert.match(await ask("12"), /between 1800/);
+    await done();
+  },
+  async "plays the falls through time"() {
+    const { page, done } = await visit("?view=time");
+    const year = () => page.locator(".time__year").innerText();
+    assert.equal(await year(), "2026", "waits at the end when motion is reduced");
+    await page.click(".time__play");
+    assert.equal(await year(), "861");
+    await page.waitForFunction(() => Number(document.querySelector(".time__year")?.textContent) > 1000);
+    await clickNow(page, ".time__play");
+    const stopped = await year();
+    await page.waitForTimeout(600);
+    assert.equal(await year(), stopped, "pause holds the year");
+    await page.focus(".time__slider");
+    await page.keyboard.press("End");
+    assert.equal(await year(), "2026");
+    await page.click(".time__name >> nth=0");
+    await page.waitForSelector(".record__title");
+    assert.equal(await page.locator(".time").count(), 0);
+    await page.goBack();
+    await page.waitForSelector(".time");
+    await page.keyboard.press("Escape");
+    assert.match(await heading(page), /Fallen from/);
     await done();
   },
   async "searches by name and shows the 3D stone"() {

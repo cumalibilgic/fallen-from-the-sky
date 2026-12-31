@@ -26,6 +26,12 @@ describe("formatting", () => {
     expect(formatter("tr").date("2015-09-02")).toBe("2 Eylül 2015");
   });
 
+  it("writes days and lengths", () => {
+    expect(formatter("tr").day(1231)).toBe("31 Aralık");
+    expect(formatter("en").length(0.42)).toBe("4.2 mm");
+    expect(formatter("tr").length(245)).toBe("2,5 m");
+  });
+
   it("scales mass units", () => {
     expect(formatter("en").mass(5560)).toBe("5.56 kg");
     expect(formatter("tr").mass(60_000_000)).toBe("60 ton");

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Catalog, fold, GROUP_OF, type Place, type RawFile } from "../src/data";
+import { ballCm, referenceFor } from "../src/size";
 import { STORIES } from "../src/stories";
+import { buildSteps, holdFor } from "../src/timeline";
 // @ts-expect-error plain JavaScript build helper
 import { classify } from "../scripts/classify.mjs";
 // @ts-expect-error plain JavaScript build helper
@@ -14,8 +16,8 @@ const named = (name: string) => catalog.all.find((m) => m.name === name)!;
 
 describe("dataset", () => {
   it("has the counts quoted on the site", () => {
-    expect(catalog.all.length).toBe(32187);
-    expect(catalog.witnessed.length).toBe(1098);
+    expect(catalog.all.length).toBe(32327);
+    expect(catalog.witnessed.length).toBe(1244);
   });
 
   it("has valid coordinates, years and kinds everywhere", () => {
@@ -47,6 +49,60 @@ describe("dataset", () => {
     const cases = { L6: "ordinary", "LL-melt breccia": "ordinary", EH3: "enstatite", CM2: "carbonaceous", "Iron, IIAB": "iron",
       "Pallasite, PMG": "stonyIron", Howardite: "vesta", Lodranite: "achondrite", "Martian (shergottite)": "martian", "Lunar (anorth)": "lunar", Unknown: "unknown" };
     for (const [label, kind] of Object.entries(cases)) expect(classify(label), label).toBe(kind);
+  });
+});
+
+describe("falls after 2013", () => {
+  it("adds them with their day and an honest position", () => {
+    const flensburg = named("Flensburg");
+    expect(flensburg).toMatchObject({ fell: true, year: 2019, day: 912, mass: 24.5, precision: "spot" });
+    expect(named("Novo Mesto").precision).toBe("town");
+    expect(named("Tana River").precision).toBe("region");
+  });
+
+  it("agrees with the days the stories give", () => {
+    for (const s of STORIES) expect(catalog.get(s.id)?.day, s.slug).toBe(Number(s.date.slice(5, 7)) * 100 + Number(s.date.slice(8)));
+  });
+
+  it("names official falls it could not place, and does not map them", () => {
+    expect(catalog.unplacedIn(2018)).toContain("Ozerki");
+    expect(named("Ozerki")).toBeUndefined();
+    expect(catalog.unplacedIn(1954)).toEqual([]);
+  });
+
+  it("never measures a distance to the middle of a region", () => {
+    const tana = named("Tana River");
+    expect(catalog.nearest(tana.lat, tana.lon, 5).some((n) => n.meteorite === tana)).toBe(false);
+  });
+
+  it("keeps links from before Sarıçiçek got its official number", () => expect(catalog.get(900001)?.id).toBe(62806));
+
+  it("lists falls by calendar day", () => {
+    expect(catalog.fellOn(2, 15).map((m) => m.name)).toContain("Chelyabinsk");
+    expect(catalog.fellOn(2, 30)).toEqual([]);
+  });
+});
+
+describe("timeline", () => {
+  const steps = buildSteps(catalog);
+  it("runs from the oldest fall to the newest and counts every one", () => {
+    expect(steps[0].year).toBe(861);
+    expect(steps.at(-1)!.total).toBe(catalog.witnessed.length);
+    expect(steps.every((s, i) => s.falls.length > 0 && (i === 0 || s.year > steps[i - 1].year))).toBe(true);
+  });
+  it("plays in under a minute and a half", () => {
+    const told = new Set(STORIES.map((s) => s.id));
+    const total = steps.reduce((sum, s) => sum + holdFor(s, s.falls.some((m) => told.has(m.id))), 0);
+    expect(total).toBeGreaterThan(30_000);
+    expect(total).toBeLessThan(90_000);
+  });
+});
+
+describe("size", () => {
+  it("turns mass into a sensible diameter", () => {
+    expect(ballCm(12570, "ordinary")).toBeCloseTo(19.4, 0);
+    expect(ballCm(60_000_000, "iron")).toBeCloseTo(245, -1);
+    expect(referenceFor(ballCm(24.5, "carbonaceous"))).toBe("coin");
   });
 });
 
