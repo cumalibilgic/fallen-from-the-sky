@@ -5,6 +5,8 @@ The MIT licence covers the code. Data, models and fonts keep their own terms.
 | What | Source | Terms |
 | --- | --- | --- |
 | `data/meteorites-raw.csv` | The Meteoritical Society, published as NASA's *Meteorite Landings*, taken from the [TidyTuesday copy](https://github.com/rfordatascience/tidytuesday/tree/main/data/2019/2019-06-11) | The TidyTuesday repository is CC0. NASA's catalogue page gives no licence for the original list ("License not specified"). |
+| `data/falls.json` and `public/data/meteorites.json` | Days, years and recent falls from German Wikipedia, [Liste der Meteoritenfälle](https://de.wikipedia.org/wiki/Liste_der_Meteoritenf%C3%A4lle) and [its authors](https://de.wikipedia.org/w/index.php?title=Liste_der_Meteoritenf%C3%A4lle&action=history). The exact revision is named in `data/falls.json`. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which also applies to these two files. Translated, filtered and merged with the list above. |
+| `data/fall-places.json` | GeoNames | CC BY 4.0. Matched by hand. |
 | `public/data/places.json` | [GeoNames](https://www.geonames.org/) `cities15000` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered and rounded. |
 | `public/textures/relief-*.webp` | [Natural Earth](https://www.naturalearthdata.com/) 1:50m Shaded Relief | Public domain. Masked with the land outline. |
 | `public/data/outlines.json` | Natural Earth through [world-atlas](https://github.com/topojson/world-atlas) | Public domain data, ISC package |

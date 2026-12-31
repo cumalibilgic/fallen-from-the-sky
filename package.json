@@ -1,6 +1,6 @@
 {
   "name": "fallen-from-the-sky",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Explore meteorites that fell to Earth: watch them fall, read their stories, and find the one nearest to you.",
@@ -13,7 +13,8 @@
     "test": "vitest run --dir tests",
     "data": "node scripts/build-meteorites.mjs && node scripts/build-places.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
-    "assets": "python scripts/build-relief.py && node scripts/build-outlines.mjs"
+    "assets": "python scripts/build-relief.py && node scripts/build-outlines.mjs",
+    "falls": "node scripts/fetch-falls.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.3",
