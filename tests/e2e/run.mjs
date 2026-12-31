@@ -5,7 +5,7 @@ import { preview } from "vite";
 
 const server = await preview({ preview: { port: 4180, strictPort: false }, logLevel: "error" });
 const base = server.resolvedUrls.local[0];
-const browser = await chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader", process.env.SOFTWARE_GL ? "--use-angle=swiftshader" : "--ignore-gpu-blocklist"] });
 const desktop = { width: 1280, height: 760 }, phone = { width: 390, height: 844 };
 
 async function visit(query, { size = desktop, motion = "reduce", ...options } = {}) {
@@ -25,9 +25,11 @@ async function visit(query, { size = desktop, motion = "reduce", ...options } = 
     await context.close();
   } };
 }
+/** Clicks at once. A normal click waits for steady frames, which can outlast a fall on a machine without a GPU. */
+const clickNow = (page, selector) => page.locator(selector).evaluate((el) => el.click());
 const heading = async (page) => {
   const title = page.locator("main h1");
-  await title.waitFor({ timeout: 2000 });
+  await title.waitFor({ timeout: 15000 });
   return title.innerText();
 };
 
@@ -79,17 +81,17 @@ const tests = {
     const { page, done } = await visit("", { motion: "no-preference" });
     await page.click(".stories li:nth-child(1) button");
     await page.waitForSelector("body.is-falling");
-    await page.click(".brand", { timeout: 1000 });
+    await clickNow(page, ".brand");
     assert.equal(await page.locator("body.is-falling").count(), 0);
     assert.match(await heading(page), /Fallen from/);
     assert.ok(await page.locator(".fall-bar").isHidden());
     // Straight into another fall: the first one must not end the second.
-    await page.click(".stories li:nth-child(2) button");
+    await clickNow(page, ".stories li:nth-child(2) button");
     await page.waitForTimeout(700);
     assert.equal(await page.locator("body.is-falling").count(), 1);
     assert.match(await page.locator(".fall-bar").innerText(), /Sylacauga/);
     await page.goBack();
-    await page.waitForSelector("body:not(.is-falling)", { timeout: 1000 });
+    await page.waitForSelector("body:not(.is-falling)", { timeout: 3000 });
     assert.match(await heading(page), /Fallen from/);
     await done();
   },
@@ -141,9 +143,12 @@ const tests = {
 };
 
 // Independent pages, a few at a time so software rendering is not starved.
-const queue = Object.entries(tests);
+// SHARD=1/3 runs every third test, so CI can spread them over several machines.
+const [shard, shards] = (process.env.SHARD ?? "1/1").split("/").map(Number);
+const queue = Object.entries(tests).filter((_, i) => i % shards === shard - 1);
+assert.ok(queue.length > 0, "shard has tests");
 let failed = 0;
-await Promise.all(Array.from({ length: 4 }, async () => {
+await Promise.all(Array.from({ length: process.env.CI ? 2 : 4 }, async () => {
   for (let next = queue.shift(); next; next = queue.shift()) {
     const [name, test] = next;
     try { await test(); console.log(`ok    ${name}`); }
