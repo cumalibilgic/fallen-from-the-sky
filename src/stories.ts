@@ -22,13 +22,13 @@ export const STORIES: Story[] = [
     teaser: { en: "Sarıçiçek, Türkiye", tr: "Sarıçiçek, Bingöl" },
     body: {
       en: [
-        "A body about one metre across came in from the northwest at 17.3 km per second. It broke apart four times on the way down, at 37, 33, 31 and 27 km, and scattered stones around the village of Sarıçiçek, near Bingöl.",
+        "About 22 million years ago an impact knocked loose a rock roughly one metre across. On 2 September 2015 it came in from the northwest at 17.3 km per second. It broke apart four times on the way down, at 37, 33, 31 and 27 km, and scattered stones around the village of Sarıçiçek, near Bingöl.",
         "The villagers first took them for worthless rocks. Then buyers arrived, and one villager told reporters they were being offered 15 to 60 dollars a gram. People came from neighbouring provinces to search the fields.",
         "In November the tax office came too, and announced that the sales would be taxed. The villagers objected that the stones were no natural resource of the land. They had come from the sky.",
         "Scientists documented 343 stones. It was the first howardite whose fall was recorded, and the evidence points to a parent body in the asteroid belt: Vesta.",
       ],
       tr: [
-        "Yaklaşık bir metrelik bir gök cismi, kuzeybatıdan saniyede 17,3 km hızla atmosfere girdi. İnerken 37, 33, 31 ve 27 km yükseklikte dört kez parçalandı ve taşları Bingöl'ün Sarıçiçek köyünün çevresine saçıldı.",
+        "Yaklaşık 22 milyon yıl önce bir çarpma, bir metre kadar genişlikte bir kayayı yerinden kopardı. Kaya 2 Eylül 2015'te kuzeybatıdan, saniyede 17,3 km hızla atmosfere girdi. İnerken 37, 33, 31 ve 27 km yükseklikte dört kez parçalandı ve taşları Bingöl'ün Sarıçiçek köyünün çevresine saçıldı.",
         "Köylüler önce bunları değersiz taş sandı. Sonra alıcılar geldi. Bir köylü gazetecilere, gramına 15 ile 60 dolar arasında fiyat verildiğini anlattı. Çevre illerden insanlar tarlalarda taş aramaya geldi.",
         "Kasım ayında maliye de köye geldi ve satışların vergilendirileceğini açıkladı. Köylüler itiraz etti: Bu taşlar toprağın doğal zenginliği değildi, gökten gelmişti.",
         "Bilim insanları 343 taşı kayda geçirdi. Bu, düşüşü belgelenen ilk howardit oldu. Bulgular, asteroit kuşağındaki Vesta'yı işaret ediyor.",

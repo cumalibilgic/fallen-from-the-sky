@@ -23,7 +23,8 @@
   "add": [
     {
       "id": 900001, "name": "Sariçiçek", "class": "Howardite", "mass": 15242, "fell": true, "year": 2015, "lat": 38.90167, "lon": 40.60017,
-      "source": "https://ntrs.nasa.gov/citations/20190002383"
+      "source": "https://arxiv.org/abs/2102.03733",
+      "note": "The abstract confirms the date, class and 343 stones. Mass and coordinates follow the Meteoritical Bulletin entry as quoted by a web search; the entry itself could not be opened, so they are not confirmed first-hand."
     },
     {
       "id": 900002, "name": "Koblenz (provisional)", "class": "Eucrite-br", "mass": 400, "fell": true, "year": 2026, "lat": 50.34, "lon": 7.55,

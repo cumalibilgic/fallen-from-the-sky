@@ -26,6 +26,7 @@ There are no accounts, ads, trackers or third-party requests. The end-to-end tes
 ## How true is it?
 
 - The list ends in 2013. Sarıçiçek (2015) and Koblenz (2026) were added by hand; other recent falls are missing.
+- The weight and exact position of Sarıçiçek come second-hand from its Meteoritical Bulletin entry, which could not be opened to confirm them. The weight of Koblenz is a police estimate, and its point marks the district, not the house.
 - The falls are illustrations, not simulations. The direction is real for Sarıçiçek and Koblenz, where a source reports it. Path and scale are simplified everywhere.
 - Stones that nobody saw fall are marked as such, and their animation says it is imagined.
 - Dense patches in Antarctica and the deserts show where people searched, not where more fell.
