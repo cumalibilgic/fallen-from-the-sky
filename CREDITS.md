@@ -9,6 +9,7 @@ The MIT licence covers the code. Data, models and fonts keep their own terms.
 | `data/fall-places.json` | GeoNames | CC BY 4.0. Matched by hand. |
 | `public/data/places.json` | [GeoNames](https://www.geonames.org/) `cities15000` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered and rounded. |
 | `public/textures/relief-*.webp` | [Natural Earth](https://www.naturalearthdata.com/) 1:50m Shaded Relief | Public domain. Masked with the land outline. |
+| `public/cards/*.jpg`, `docs/*` | Pictures of this site | Relief from Natural Earth, stone from NASA |
 | `public/data/outlines.json` | Natural Earth through [world-atlas](https://github.com/topojson/world-atlas) | Public domain data, ISC package |
 | `public/models/*.glb` | [NASA Astromaterials 3D](https://ares.jsc.nasa.gov/astromaterials3d/) | Public domain. Simplified and compressed for the web. |
 | Bricolage Grotesque | [Mathieu Triay](https://github.com/ateliertriay/bricolage), through Fontsource | SIL Open Font License 1.1 |
