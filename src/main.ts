@@ -6,7 +6,9 @@ import { Globe } from "./globe/globe";
 import { formatter, initialLang, rememberLang, strings, type Lang } from "./i18n";
 import { StoneViewer } from "./specimen";
 import { storyOf } from "./stories";
+import { buildSteps, type Step } from "./timeline";
 import { h, icon } from "./ui/dom";
+import { timeBar } from "./ui/time";
 import * as views from "./ui/views";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -32,9 +34,11 @@ const nav = h("nav", { class: "nav" });
 const panel = h("main", { class: "panel", tabindex: "-1" });
 const legend = h("aside", { class: "legend" });
 const caption = h("div", { class: "fall-bar", hidden: true });
-document.querySelector("#app")!.append(stage, head, nav, panel, legend, caption);
+const timeSlot = h("div", { class: "time-slot", hidden: true });
+let time: ReturnType<typeof timeBar> | null = null, steps: Step[] | null = null;
+document.querySelector("#app")!.append(stage, head, nav, panel, legend, caption, timeSlot);
 
-const context = (): views.Context => ({ t, f, lang, catalog, places, viewer, open: (m) => void open(m), replay: (m) => void fall(m), flyTo: (lat, lon) => void globe?.flyTo(lat, lon, 1.75) });
+const context = (): views.Context => ({ t, f, lang, catalog, places, viewer, open: (m) => void open(m), replay: (m) => void fall(m), flyTo: (lat, lon) => void globe?.flyTo(lat, lon, 1.75), playTime: () => showTime(true) });
 
 function drawHead() {
   const choose = (l: Lang) => h("button", { class: "lang", "aria-pressed": String(l === lang), lang: l, onclick: () => setLang(l) }, l.toUpperCase());
@@ -85,6 +89,7 @@ function drawPanel(focus = false) {
 function setUrl(push: boolean) {
   const q = new URLSearchParams();
   if (view === "record" && current) q.set("m", String(current.id));
+  if (view === "time") q.set("view", "time");
   if (lang !== "en") q.set("lang", lang);
   const url = q.size ? `?${q}` : location.pathname;
   if (push && url !== (location.search || location.pathname)) history.pushState(null, "", url);
@@ -99,7 +104,8 @@ function setLang(next: Lang) {
   document.documentElement.lang = lang;
   canvas.setAttribute("aria-label", t.globeLabel);
   setUrl(false);
-  drawHead(); drawLegend(); drawPanel();
+  drawHead(); drawLegend();
+  if (view === "time") showTime(false, false, time?.index()); else drawPanel();
   if (current) label.textContent = current.name;
 }
 
@@ -108,7 +114,48 @@ function endFallScreen() {
   document.body.classList.remove("is-falling");
 }
 
+function endTime() {
+  if (!time) return;
+  time.stop();
+  time = null;
+  timeSlot.hidden = true;
+  timeSlot.replaceChildren();
+  globe?.setYear(null);
+  globe?.follow(null);
+  layout();
+}
+
+function showTime(autoplay: boolean, push = true, at?: number) {
+  globe?.stopFall();
+  endFallScreen();
+  time?.stop();
+  const entering = view !== "time" || !time;
+  view = "time";
+  current = null;
+  globe?.select(null);
+  document.body.dataset.view = view;
+  document.title = `${t.time.title} · ${t.title}`;
+  if (push) setUrl(true);
+  drawHead();
+  steps ??= buildSteps(catalog);
+  time = timeBar({
+    steps, t, f, lang, autoplay, at,
+    onYear: ({ year, falls }, flash, told) => {
+      globe?.setYear(year, flash);
+      if (flash) globe?.follow(told ? [told] : falls, told ? 1 : 0.22);
+    },
+    onOpen: (id) => { const m = catalog.get(id); if (m) void open(m); },
+    onExit: () => show("home"),
+  });
+  timeSlot.replaceChildren(time.element);
+  timeSlot.hidden = false;
+  layout();
+  if (entering) globe?.overview(autoplay ? 60 : undefined);
+  if (push) timeSlot.querySelector<HTMLElement>(".time__play")?.focus({ preventScroll: true });
+}
+
 function show(name: views.ViewName, push = true) {
+  endTime();
   globe?.stopFall();
   endFallScreen();
   view = name;
@@ -120,6 +167,7 @@ function show(name: views.ViewName, push = true) {
 }
 
 async function open(m: Meteorite, push = true) {
+  endTime();
   view = "record";
   document.body.dataset.view = view;
   current = m;
@@ -156,12 +204,15 @@ async function fall(m: Meteorite) {
 
 function readUrl() {
   const m = catalog.get(Number(params().get("m")));
-  if (m) void open(m, false); else show("home", false);
+  if (m) void open(m, false);
+  else if (params().get("view") === "time") showTime(!calm(), false);
+  else show("home", false);
 }
 
 function layout() {
   // Tell the globe which part of the screen the panel covers.
-  if (phone.matches) globe?.setInset({ left: 0, right: 0, top: 40, bottom: innerHeight * 0.46 });
+  if (view === "time") globe?.setInset({ left: 0, right: 0, top: 24, bottom: phone.matches ? 230 : 150 });
+  else if (phone.matches) globe?.setInset({ left: 0, right: 0, top: 40, bottom: innerHeight * 0.46 });
   else globe?.setInset({ left: Math.min(500, innerWidth * 0.36), right: innerWidth > 1240 ? 190 : 0, top: 0, bottom: 0 });
 }
 
@@ -195,7 +246,7 @@ async function start() {
     g.onHover = (s, x, y) => {
       tip.hidden = !s;
       if (!s) return;
-      const info = [s.lead.fell ? t.record.seen : t.record.found, s.lead.year].filter(Boolean).join(" · ");
+      const info = [s.lead.fell ? t.record.seen : t.record.found, s.lead.day ? `${f.day(s.lead.day)} ${s.lead.year}` : s.lead.year].filter(Boolean).join(" · ");
       tip.replaceChildren(h("strong", {}, s.lead.name), h("span", {}, info), s.members.length > 1 ? h("span", {}, t.record.others(f.number(s.members.length - 1))) : "");
       tip.style.translate = `${x}px ${y}px`;
     };
