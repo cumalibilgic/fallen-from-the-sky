@@ -50,7 +50,7 @@ const fragment = /* glsl */ `
     vec3 c = mix(vec3(1.0, 0.96, 0.86), vec3(1.0, 0.58, 0.20), smoothstep(0.0, 0.32, cool));
     c = mix(c, vec3(0.62, 0.16, 0.07), smoothstep(0.32, 0.7, cool));
     c = mix(c, vec3(0.16, 0.15, 0.13), smoothstep(0.7, 1.0, cool));
-    float a = pow(1.0 - r, 1.7) * pow(1.0 - vAge, 1.5) * mix(0.25, 0.75, vHeat);
+    float a = pow(1.0 - r, 2.0) * pow(1.0 - vAge, 1.8) * mix(0.14, 0.46, vHeat);
     gl_FragColor = vec4(c * a, a);
     #include <colorspace_fragment>
   }`;
@@ -71,8 +71,8 @@ export class Fall {
   constructor(private readonly o: FallOptions, private readonly glow: Glow) {
     const up = o.site.clone().normalize();
     this.dir = bearingVector(up, o.from);
-    this.start = up.clone().multiplyScalar(1.4).addScaledVector(this.dir, 0.95);
-    this.burst = up.clone().multiplyScalar(1.075).addScaledVector(this.dir, 0.15);
+    this.start = up.clone().multiplyScalar(1.29).addScaledVector(this.dir, 0.74);
+    this.burst = up.clone().multiplyScalar(1.07).addScaledVector(this.dir, 0.055);
     this.power = 0.75 + Math.min(0.75, Math.log10((o.mass ?? 100) + 1) / 9);
     const rnd = random(o.seed || 1);
     const side = up.clone().cross(this.dir);
@@ -93,7 +93,7 @@ export class Fall {
         const t = Math.pow(rnd(), 0.7) * BURST;
         this.at(t, 0, p);
         birth[i] = t; life[i] = 0.22 + rnd() * 0.42;
-        size[i] = (0.008 + 0.022 * (t / BURST) ** 2 * (0.4 + rnd())) * this.power;
+        size[i] = (0.007 + 0.020 * (t / BURST) ** 2 * (0.25 + rnd())) * this.power;
         heat[i] = 0.55 + rnd() * 0.45;
         p.addScaledVector(jitter, 0.004 + 0.008 * (t / BURST));
         jitter.multiplyScalar(0.03).addScaledVector(up, 0.006).toArray(drift, i * 3);
@@ -195,7 +195,7 @@ export class Fall {
     if (side.dot(camera.position) < 0) side = side.negate();
     const wide = camera.aspect < 0.8 ? 1.5 : 1;
     return {
-      position: up.clone().multiplyScalar(1.2 + 0.2 * wide).addScaledVector(side, 0.98 * wide).addScaledVector(this.dir, 0.16),
+      position: up.clone().multiplyScalar(1.36 + 0.24 * wide).addScaledVector(side, 0.86 * wide).addScaledVector(this.dir, 0.16),
       target: up.clone().multiplyScalar(1.06).addScaledVector(this.dir, 0.17),
     };
   }

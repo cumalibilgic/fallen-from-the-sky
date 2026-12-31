@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, NormalBlending, Points, ShaderMaterial, Vector3, type PerspectiveCamera } from "three";
+import { BufferAttribute, BufferGeometry, Color, NormalBlending, Points, ShaderMaterial, Vector3, type PerspectiveCamera } from "three";
 import { GROUP_COLOR, GROUP_OF, type Group, type Site } from "../data";
 import { toVector } from "../geo";
 
@@ -27,8 +27,8 @@ const fragment = /* glsl */ `
     float a; vec3 c = vColor;
     if (vFell > 0.5) {
       float core = smoothstep(0.42, 0.26, r);
-      a = core + 0.42 * pow(1.0 - r, 2.2);
-      c = mix(vColor, vec3(1.0, 0.98, 0.92), smoothstep(0.30, 0.0, r) * 0.75);
+      a = core * 0.9 + 0.34 * pow(1.0 - r, 2.2);
+      c = mix(vColor, vec3(1.0, 0.97, 0.90), smoothstep(0.20, 0.0, r) * 0.55);
     } else {
       a = smoothstep(1.0, 0.8, r) * mix(0.22, 0.72, smoothstep(0.42, 0.72, r));
     }
@@ -56,7 +56,7 @@ export class Markers {
       c.set(GROUP_COLOR[GROUP_OF[s.lead.kind]]).toArray(colors, i * 3);
       this.sizes[i] = 2.6 + Math.min(5.5, Math.log10((s.lead.mass ?? 1) + 1) * 0.78) + Math.log10(s.members.length) * 1.3;
     });
-    // Two draws: finds first, witnessed falls on top with additive light.
+    // Two draws: finds first, witnessed falls on top.
     const order = sites.map((_, i) => i);
     const make = (fell: boolean) => {
       const pick = order.filter((i) => sites[i].lead.fell === fell);
@@ -77,7 +77,7 @@ export class Markers {
       this.picks.push(pick);
       const points = new Points(geometry, new ShaderMaterial({
         vertexShader: vertex, fragmentShader: fragment, uniforms: this.uniforms,
-        transparent: true, depthWrite: false, blending: fell ? AdditiveBlending : NormalBlending,
+        transparent: true, depthWrite: false, blending: NormalBlending,
       }));
       points.frustumCulled = false;
       points.renderOrder = fell ? 3 : 2;

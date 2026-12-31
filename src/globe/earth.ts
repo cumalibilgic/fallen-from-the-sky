@@ -45,10 +45,10 @@ const fragment = /* glsl */ `
 
     float key = dot(n, uKey) * 0.5 + 0.5;
     float facing = clamp(dot(n, normalize(cameraPosition - vPos)), 0.0, 1.0);
-    vec3 sea = mix(vec3(0.020, 0.030, 0.028), vec3(0.042, 0.066, 0.062), key);
-    vec3 ground = mix(vec3(0.050, 0.056, 0.046), vec3(0.270, 0.285, 0.225), pow(relief, 1.5)) * mix(0.42, 1.12, key);
+    vec3 sea = mix(vec3(0.0030, 0.0046, 0.0044), vec3(0.0090, 0.0150, 0.0145), key);
+    vec3 ground = mix(vec3(0.004, 0.005, 0.004), vec3(0.125, 0.134, 0.098), pow(relief, 2.6)) * mix(0.30, 1.15, key);
     vec3 color = mix(sea, ground, land);
-    color += vec3(0.16, 0.20, 0.13) * pow(1.0 - facing, 4.0) * key;
+    color += vec3(0.050, 0.066, 0.040) * pow(1.0 - facing, 4.5) * key * key;
 
     // Fireball light: falls off with distance, and relief catches it.
     vec3 toFire = uFire - vPos;

@@ -6,13 +6,15 @@ import { Earth, type Outlines } from "./earth";
 import { Fall } from "./fall";
 import { Markers, type Filter } from "./markers";
 
-const MIN = 1.28, MAX = 4.6;
+const MIN = 1.28, MAX = 6.8;
+const NORTH = new Vector3(0, 1, 0);
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 interface Move {
   t: number; seconds: number;
   fromPosition: Vector3; toPosition: Vector3;
   fromTarget: Vector3; toTarget: Vector3;
+  fromUp: Vector3; toUp: Vector3;
   done: () => void;
 }
 
@@ -45,7 +47,8 @@ export class Globe {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene.add(this.earth.object);
-    toVector(24, 24, 3.6, this.camera.position);
+    // A tall screen needs more distance to show the whole globe.
+    toVector(27, 24, innerWidth < innerHeight ? 6 : 4, this.camera.position);
     this.controls = new OrbitControls(this.camera, canvas);
     Object.assign(this.controls, {
       enablePan: false, enableDamping: true, dampingFactor: 0.07, minDistance: MIN, maxDistance: MAX,
@@ -92,24 +95,26 @@ export class Globe {
     const site = toVector(m.lat, m.lon);
     const fall = new Fall({ ...o, site, mass: m.mass, seed: m.id }, this.earth.glow);
     const view = fall.watchFrom(this.camera);
-    let skipped = false;
-    const ended = new Promise<void>((resolve) => (this.endFall = () => { skipped = true; resolve(); }));
-    await Promise.race([this.go(view.position, view.target, 1.5), ended]);
-    if (!skipped) {
+    let over = false, end = () => {};
+    const ended = new Promise<void>((resolve) => (end = () => { over = true; resolve(); }));
+    this.endFall = end;
+    await Promise.race([this.go(view.position, view.target, 1.6, site), ended]);
+    if (!over) {
       this.fall = fall;
       this.scene.add(fall.object);
-      await new Promise<void>((resolve) => (this.endFall = resolve));
+      await ended;
     }
     fall.dispose();
+    // A newer fall may already have taken over.
     if (this.fall === fall) this.fall = undefined;
-    this.endFall = undefined;
+    if (this.endFall === end) this.endFall = undefined;
   }
 
   get falling() { return this.endFall !== undefined; }
 
   stopFall() { this.endFall?.(); }
 
-  private go(position: Vector3, target: Vector3, seconds: number): Promise<void> {
+  private go(position: Vector3, target: Vector3, seconds: number, up = NORTH): Promise<void> {
     this.move?.done();
     return new Promise((resolve) => {
       const done = () => { this.move = undefined; this.controls.enabled = target.lengthSq() === 0; resolve(); };
@@ -118,6 +123,7 @@ export class Globe {
         t: 0, seconds: this.calm() ? 0.001 : seconds, done,
         fromPosition: this.camera.position.clone(), toPosition: position,
         fromTarget: this.controls.target.clone(), toTarget: target,
+        fromUp: this.camera.up.clone(), toUp: up,
       };
     });
   }
@@ -137,6 +143,10 @@ export class Globe {
     const lift = Math.sin(k * Math.PI) * Math.min(0.6, angle * 0.3);
     this.camera.position.copy(a.multiplyScalar(r + lift));
     this.controls.target.lerpVectors(m.fromTarget, m.toTarget, k);
+    // A fall is watched with the local sky up; everything else keeps north up.
+    this.camera.up.lerpVectors(m.fromUp, m.toUp, k);
+    if (this.camera.up.lengthSq() < 1e-4) this.camera.up.copy(m.toUp);
+    this.camera.up.normalize();
     if (m.t >= 1) m.done();
   }
 
@@ -156,7 +166,7 @@ export class Globe {
       if (s > 0.0001) this.camera.position.add(new Vector3().randomDirection().multiplyScalar(s * 0.3));
       if (!alive) this.endFall?.();
     }
-    this.dim += ((this.falling ? 0.12 : 1) - this.dim) * Math.min(1, dt * 5);
+    this.dim += ((this.falling ? 0 : 1) - this.dim) * Math.min(1, dt * 5);
     this.applyInset(dt);
     this.camera.updateMatrixWorld();
     const key = new Vector3(-0.55, 0.6, 0.58).applyQuaternion(this.camera.quaternion).normalize();
@@ -170,7 +180,9 @@ export class Globe {
   /** Slides the view so the globe sits in the free part of the screen. */
   private applyInset(dt: number) {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    const x = (this.inset.right - this.inset.left) / 2, y = (this.inset.bottom - this.inset.top) / 2;
+    // The panels are hidden during a fall, so the whole screen is free.
+    const free = this.falling ? 0 : 0.5;
+    const x = (this.inset.right - this.inset.left) * free, y = (this.inset.bottom - this.inset.top) * free;
     const k = this.calm() ? 1 : Math.min(1, dt * 5);
     this.shift.x += (x - this.shift.x) * k;
     this.shift.y += (y - this.shift.y) * k;
