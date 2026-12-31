@@ -17,7 +17,7 @@ export interface Story {
 
 export const STORIES: Story[] = [
   {
-    id: 900001, slug: "saricicek", date: "2015-09-02", from: 315, pieces: 7,
+    id: 62806, slug: "saricicek", date: "2015-09-02", from: 315, pieces: 7,
     title: { en: "The village that sold pieces of Vesta", tr: "Vesta'nın parçalarını satan köy" },
     teaser: { en: "Sarıçiçek, Türkiye", tr: "Sarıçiçek, Bingöl" },
     body: {
@@ -39,6 +39,26 @@ export const STORIES: Story[] = [
       { label: "Diken, 9.11.2015", url: "https://www.diken.com.tr/?p=217279" },
       { label: "Vatan, 19.11.2015", url: "https://www.gazetevatan.com/yasam/maliye-goktasi-satanlarin-pesinde-886146" },
     ],
+  },
+  {
+    id: 18782, slug: "peekskill", date: "1992-10-09", from: 202, pieces: 6,
+    title: { en: "The best thing to happen to a Chevy Malibu", tr: "300 dolarlık arabanın şansı" },
+    teaser: { en: "Peekskill, New York", tr: "Peekskill, New York" },
+    body: {
+      en: [
+        "On a Friday evening a greenish fireball crossed the eastern United States, heading north-northeast. It was high school football night, so many people along the way already had video cameras running. Sixteen recordings survive.",
+        "In Peekskill, seventeen-year-old Michelle Knapp heard something like a three-car crash outside. The trunk of her red 1980 Chevrolet Malibu was smashed through. Under the car lay a stone of more than 12 kg, still warm and smelling of sulfur. It had just missed the gas tank.",
+        "She had only recently bought the car, for $300. A collector's wife paid $25,000 for the wreck, and three dealers bought the stone for $50,000. The car has since been shown in museums around the world.",
+        "The videos did more than entertain. They showed the fall from so many angles that scientists could work out its path.",
+      ],
+      tr: [
+        "Bir cuma akşamı yeşilimsi bir ateş topu, ABD'nin doğusunu kuzey-kuzeydoğu yönünde geçti. Liselerin futbol maçı akşamıydı, yani yol boyunca birçok kişi zaten kamerayla çekim yapıyordu. Düşüşün on altı ayrı kaydı var.",
+        "Peekskill'de on yedi yaşındaki Michelle Knapp, dışarıdan üç araba çarpışmış gibi bir ses duydu. 1980 model kırmızı Chevrolet Malibu'sunun bagajı delinmişti. Arabanın altında 12 kg'dan ağır, hâlâ ılık ve kükürt kokan bir taş duruyordu. Benzin deposunu kıl payı ıskalamıştı.",
+        "Arabayı kısa süre önce 300 dolara almıştı. Bir koleksiyoncunun eşi hurdaya 25.000 dolar verdi, taşı da üç satıcı 50.000 dolara aldı. Araba o günden beri dünyanın dört bir yanında müzelerde sergilendi.",
+        "Videolar yalnızca eğlencelik değildi. Düşüşü o kadar çok açıdan gösteriyorlardı ki bilim insanları izlediği yolu hesaplayabildi.",
+      ],
+    },
+    sources: [{ label: "Wikipedia: Peekskill meteorite", url: "https://en.wikipedia.org/wiki/Peekskill_meteorite" }],
   },
   {
     id: 23773, slug: "sylacauga", date: "1954-11-30", pieces: 2,
@@ -83,6 +103,46 @@ export const STORIES: Story[] = [
     sources: [{ label: "Wikipedia: Ensisheim meteorite", url: "https://en.wikipedia.org/wiki/Ensisheim_meteorite" }],
   },
   {
+    id: 12434, slug: "laigle", date: "1803-04-26", pieces: 12,
+    title: { en: "The day science believed the witnesses", tr: "Bilimin tanıklara inandığı gün" },
+    teaser: { en: "L'Aigle, France", tr: "L'Aigle, Fransa" },
+    body: {
+      en: [
+        "In the early afternoon more than 3,000 stones rained down on the town of L'Aigle in Normandy.",
+        "Until then, most scholars treated stones from the sky as superstition. Ernst Chladni had argued in 1794 that they came from beyond Earth, but few were convinced.",
+        "The French Academy of Sciences sent a young scientist, Jean-Baptiste Biot, to look into it. He came back with two kinds of evidence: many identical stones that had appeared all at once, and many witnesses who had seen a rain of stones thrown by the meteor.",
+        "His report settled the matter. The study of meteorites as a science begins here.",
+      ],
+      tr: [
+        "Öğleden sonranın ilk saatlerinde, Normandiya'daki L'Aigle kasabasının üzerine 3.000'den fazla taş yağdı.",
+        "O güne kadar bilginlerin çoğu, gökten taş düşmesini batıl inanç sayıyordu. Ernst Chladni 1794'te bu taşların Dünya dışından geldiğini savunmuştu ama pek az kişiyi ikna edebilmişti.",
+        "Fransız Bilimler Akademisi, olayı araştırması için genç bilim insanı Jean-Baptiste Biot'yu gönderdi. Biot iki tür kanıtla döndü: Birdenbire ortaya çıkmış, birbirinin aynısı çok sayıda taş ve meteorun saçtığı taş yağmurunu gören çok sayıda tanık.",
+        "Raporu tartışmayı bitirdi. Göktaşlarını inceleyen bilim dalı burada başlıyor.",
+      ],
+    },
+    sources: [{ label: "Wikipedia: L'Aigle (meteorite)", url: "https://en.wikipedia.org/wiki/L%27Aigle_(meteorite)" }],
+  },
+  {
+    id: 48915, slug: "almahata-sitta", date: "2008-10-07", from: 281, pieces: 8,
+    title: { en: "The one we saw coming", tr: "Geleceğini bildiğimiz taş" },
+    teaser: { en: "Nubian Desert, Sudan", tr: "Nübye Çölü, Sudan" },
+    body: {
+      en: [
+        "On 6 October 2008 Richard Kowalski, observing from Arizona, picked up a small asteroid. It was 20 hours from hitting Earth. Nobody had ever caught one before it arrived.",
+        "Observers made 586 position measurements before the asteroid, 4 metres across, slipped into Earth's shadow. It entered over northern Sudan before dawn and exploded about 37 km up. An airline crew 1,400 km away, who had been warned, saw the flashes.",
+        "That December, students and staff from the University of Khartoum searched the desert. In three days they had 15 pieces. Later searches brought the count to about 600, weighing 10.5 kg.",
+        "The stones are named Almahata Sitta, Arabic for Station Six, after a stop on the railway across the desert. The catalogue lists 3.95 kg.",
+      ],
+      tr: [
+        "6 Ekim 2008'de Arizona'dan gökyüzünü gözleyen Richard Kowalski küçük bir asteroit yakaladı. Dünya'ya çarpmasına 20 saat vardı. O güne dek hiçbiri gelmeden önce fark edilmemişti.",
+        "Gözlemciler, 4 metre genişliğindeki asteroit Dünya'nın gölgesine girmeden önce 586 konum ölçümü yaptı. Asteroit, gün doğmadan Sudan'ın kuzeyinde atmosfere girdi ve yaklaşık 37 km yükseklikte patladı. Önceden uyarılan bir uçağın pilotları, 1.400 km öteden parlamaları gördü.",
+        "Aralık ayında Hartum Üniversitesi'nin öğrencileri ve çalışanları çölü taradı. Üç günde 15 parça buldular. Sonraki aramalarla sayı 600'e, toplam ağırlık 10,5 kg'a ulaştı.",
+        "Taşların adı Almahata Sitta. Arapçada Altıncı İstasyon demek ve çölü geçen demiryolundaki bir duraktan geliyor. Katalogda 3,95 kg yazıyor.",
+      ],
+    },
+    sources: [{ label: "Wikipedia: 2008 TC3", url: "https://en.wikipedia.org/wiki/2008_TC3" }],
+  },
+  {
     id: 57165, slug: "chelyabinsk", date: "2013-02-15", pieces: 9,
     title: { en: "First the light, then the windows", tr: "Önce ışık, sonra camlar" },
     teaser: { en: "Chelyabinsk, Russia", tr: "Çelyabinsk, Rusya" },
@@ -101,6 +161,26 @@ export const STORIES: Story[] = [
       ],
     },
     sources: [{ label: "Wikipedia: Chelyabinsk meteor", url: "https://en.wikipedia.org/wiki/Chelyabinsk_meteor" }],
+  },
+  {
+    id: 74388, slug: "winchcombe", date: "2021-02-28", pieces: 3,
+    title: { en: "A pile of soot on the driveway", tr: "Garaj yolundaki kara toz" },
+    teaser: { en: "Winchcombe, England", tr: "Winchcombe, İngiltere" },
+    body: {
+      en: [
+        "At 21:54 a green fireball lit up Gloucestershire. Six camera networks and a good many doorbells recorded it, and more than 1,000 people reported it.",
+        "The Wilcock family heard a sound but did not go out until morning. On their driveway lay a pile of dark stones and powder. They put it in a bag, and it went to London for study.",
+        "It had not been rained on and was safely stored within 12 hours of landing. For a carbonaceous chondrite, that makes it about as fresh as samples brought back from asteroids by spacecraft.",
+        "It was the first meteorite found in Britain since 1991. The Natural History Museum also took a square metre of the driveway, dent included.",
+      ],
+      tr: [
+        "Saat 21.54'te yeşil bir ateş topu Gloucestershire'ı aydınlattı. Altı kamera ağı ve pek çok kapı zili kamerası onu kaydetti, 1.000'den fazla kişi gördüğünü bildirdi.",
+        "Wilcock ailesi bir ses duydu ama sabaha kadar dışarı bakmadı. Garaj yollarında bir yığın koyu renkli taş ve toz duruyordu. Bir torbaya koydular, torba incelenmek üzere Londra'ya gitti.",
+        "Üzerine yağmur yağmamış, düştükten sonraki 12 saat içinde koruma altına alınmıştı. Bu da onu, uzay araçlarının asteroitlerden getirdiği örnekler kadar taze bir karbonlu kondrit yapıyor.",
+        "1991'den beri Britanya'da bulunan ilk göktaşıydı. Doğa Tarihi Müzesi, garaj yolunun çökmüş bir metrekaresini de aldı.",
+      ],
+    },
+    sources: [{ label: "Wikipedia: Winchcombe meteorite", url: "https://en.wikipedia.org/wiki/Winchcombe_meteorite" }],
   },
   {
     id: 900002, slug: "koblenz", date: "2026-03-08", from: 225, pieces: 4,
