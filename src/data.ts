@@ -37,6 +37,10 @@ export interface Meteorite {
   lat: number;
   lon: number;
   country: string | null;
+  /** Calendar day of a witnessed fall as month * 100 + day, when known. */
+  day: number | null;
+  /** How well the place is known: the recorded spot, the named town, or only a wider region. */
+  precision: "spot" | "town" | "region";
   site: Site;
 }
 
@@ -54,12 +58,13 @@ export interface RawFile {
   kinds: Kind[]; classes: string[]; classKind: number[]; countries: string[];
   id: number[]; name: string[]; class: number[]; mass: (number | null)[]; fell: number[];
   year: (number | null)[]; lat: number[]; lon: number[]; country: number[];
+  days: Record<string, number>; town: number[]; region: number[]; unplaced: [name: string, year: number][];
 }
 
 export type Place = [name: string, country: string, lat: number, lon: number];
 
-/** The source list was last updated in 2013; later entries were added by hand. */
-export const LIST_ENDS = 2013;
+/** Ids used in links shared before the entry got its official number. */
+const MOVED: Record<number, number> = { 900001: 62806 };
 
 export const fold = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/ø/gi, "o").replace(/ł/gi, "l").toLowerCase();
@@ -73,9 +78,12 @@ export class Catalog {
   readonly witnessed: Meteorite[];
   private readonly byId = new Map<number, Meteorite>();
   private readonly folded: string[];
+  private readonly unplaced: RawFile["unplaced"];
 
   constructor(raw: RawFile) {
     const sites = new Map<string, Site>();
+    const town = new Set(raw.town), region = new Set(raw.region);
+    this.unplaced = raw.unplaced;
     for (let i = 0; i < raw.id.length; i++) {
       const lat = raw.lat[i], lon = raw.lon[i], key = `${lat},${lon}`;
       let site = sites.get(key);
@@ -88,6 +96,7 @@ export class Catalog {
         id: raw.id[i], name: raw.name[i], class: raw.classes[raw.class[i]],
         kind: raw.kinds[raw.classKind[raw.class[i]]], mass: raw.mass[i], fell: raw.fell[i] === 1,
         year: raw.year[i], lat, lon, country: raw.countries[raw.country[i]] ?? null, site,
+        day: raw.days[i] ?? null, precision: town.has(i) ? "town" : region.has(i) ? "region" : "spot",
       };
       site.members.push(m);
       this.all.push(m);
@@ -101,12 +110,13 @@ export class Catalog {
     this.folded = this.all.map((m) => fold(m.name));
   }
 
-  get(id: number) { return this.byId.get(id); }
+  get(id: number) { return this.byId.get(MOVED[id] ?? id); }
 
   /** Nearest first, one entry per site, so a single field cannot fill the list. */
   nearest(lat: number, lon: number, count: number, witnessedOnly = false) {
     return this.sites
-      .filter((s) => !witnessedOnly || s.lead.fell)
+      // A distance to the middle of a region would be made up.
+      .filter((s) => (!witnessedOnly || s.lead.fell) && s.lead.precision !== "region")
       .map((s) => ({ meteorite: s.lead, km: distanceKm(lat, lon, s.lat, s.lon) }))
       .sort((a, b) => a.km - b.km)
       .slice(0, count);
@@ -114,6 +124,14 @@ export class Catalog {
 
   /** Witnessed falls only: for finds, the year says when it was picked up, not when it fell. */
   fellIn(year: number) { return this.witnessed.filter((m) => m.year === year).sort(rank); }
+
+  /** Official falls of a year whose place could not be confirmed. */
+  unplacedIn(year: number) { return this.unplaced.filter((u) => u[1] === year).map((u) => u[0]); }
+
+  /** Witnessed falls on a calendar day of any year, newest first. */
+  fellOn(month: number, day: number) {
+    return this.witnessed.filter((m) => m.day === month * 100 + day).sort((a, b) => b.year! - a.year!);
+  }
 
   /** Closest years that do have a witnessed fall, before and after. */
   yearsAround(year: number): number[] {

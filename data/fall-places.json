@@ -1,0 +1,432 @@
+{
+ "$comment": "Places of falls that have no coordinates in Wikipedia, matched by hand in GeoNames (CC BY 4.0). Only entries where both the name and the region agree. region: only the wider area is known.",
+ "places": {
+  "57486": {
+   "geonames": 5299242,
+   "place": "Indian Butte",
+   "lat": 32.80583,
+   "lon": -112.09778
+  },
+  "57653": {
+   "geonames": 2377690,
+   "place": "Mreïra",
+   "lat": 25.95879,
+   "lon": -11.08388
+  },
+  "58500": {
+   "geonames": 1267461,
+   "place": "Kātol",
+   "lat": 21.27388,
+   "lon": 78.5858
+  },
+  "60272": {
+   "geonames": 2344956,
+   "place": "Demsa",
+   "lat": 9.45566,
+   "lon": 12.15249
+  },
+  "60304": {
+   "geonames": 3385118,
+   "place": "Vicência",
+   "lat": -7.65694,
+   "lon": -35.32667
+  },
+  "60305": {
+   "geonames": 11428238,
+   "place": "Kuresoi",
+   "lat": -0.30088,
+   "lon": 35.52174
+  },
+  "61136": {
+   "geonames": 2527925,
+   "place": "Tinajdad",
+   "lat": 31.50764,
+   "lon": -5.03293
+  },
+  "61585": {
+   "geonames": 884217,
+   "place": "Nkayi",
+   "lat": -18.99916,
+   "lon": 28.89832
+  },
+  "61696": {
+   "geonames": 581613,
+   "place": "Annoma",
+   "lat": 68.7287,
+   "lon": 30.82442
+  },
+  "61800": {
+   "geonames": 3453015,
+   "place": "Porangaba",
+   "lat": -23.17583,
+   "lon": -48.125
+  },
+  "62546": {
+   "geonames": 5340687,
+   "place": "Creston",
+   "lat": 35.51886,
+   "lon": -120.52377
+  },
+  "62608": {
+   "geonames": 3985806,
+   "place": "San Juan de Ocotán",
+   "lat": 20.71104,
+   "lon": -103.45324
+  },
+  "62635": {
+   "geonames": 2545296,
+   "place": "Izarzar",
+   "lat": 30.17996,
+   "lon": -7.89462
+  },
+  "62727": {
+   "geonames": 123228,
+   "place": "Moshampā",
+   "lat": 36.94349,
+   "lon": 47.67475
+  },
+  "63109": {
+   "geonames": 4167231,
+   "place": "Osceola National Forest",
+   "lat": 30.31177,
+   "lon": -82.45291
+  },
+  "63210": {
+   "geonames": 5526692,
+   "place": "Mount Blanco",
+   "lat": 33.81564,
+   "lon": -101.19321
+  },
+  "63682": {
+   "geonames": 2622663,
+   "place": "Ejby",
+   "lat": 55.69988,
+   "lon": 12.40963
+  },
+  "64021": {
+   "geonames": 1796486,
+   "place": "Sailaitang",
+   "lat": 32.93519,
+   "lon": 100.73757
+  },
+  "64938": {
+   "geonames": 566833,
+   "place": "Dëgtevo",
+   "lat": 49.16832,
+   "lon": 40.67777
+  },
+  "64998": {
+   "geonames": 8352690,
+   "place": "Dingle Dell",
+   "lat": -29.21403,
+   "lon": 116.2012
+  },
+  "65715": {
+   "geonames": 2758258,
+   "place": "Broek in Waterland",
+   "lat": 52.43417,
+   "lon": 4.99583
+  },
+  "66772": {
+   "geonames": 4995141,
+   "place": "Hamburg",
+   "lat": 42.44865,
+   "lon": -83.80161
+  },
+  "68602": {
+   "geonames": 2462123,
+   "place": "Al Mahbas",
+   "lat": 27.41434,
+   "lon": -9.04785
+  },
+  "68629": {
+   "geonames": 1526961,
+   "place": "Ablaketka",
+   "lat": 49.89562,
+   "lon": 82.69705
+  },
+  "69309": {
+   "geonames": 12523111,
+   "place": "Jalangi",
+   "lat": 24.12799,
+   "lon": 88.68989
+  },
+  "69345": {
+   "geonames": 1067154,
+   "place": "Benenitra",
+   "lat": -23.45,
+   "lon": 45.08333
+  },
+  "69451": {
+   "geonames": 2377911,
+   "place": "Mhabes el Hamra",
+   "lat": 26.64289,
+   "lon": -8.09746
+  },
+  "69696": {
+   "geonames": 3624978,
+   "place": "Aguas Zarcas",
+   "lat": 10.37512,
+   "lon": -84.3405
+  },
+  "71596": {
+   "geonames": 1162105,
+   "place": "Zhob",
+   "lat": 31.34082,
+   "lon": 69.4493
+  },
+  "71659": {
+   "geonames": 2542964,
+   "place": "Matarka",
+   "lat": 33.26392,
+   "lon": -2.70014
+  },
+  "72326": {
+   "geonames": 13608368,
+   "place": "Farsia",
+   "lat": 27.24914,
+   "lon": -9.46398
+  },
+  "72327": {
+   "geonames": 7390689,
+   "place": "Wad Lahteyba",
+   "lat": 27.05316,
+   "lon": -8.99999
+  },
+  "72450": {
+   "geonames": 197529,
+   "place": "Gatuto",
+   "lat": -0.57147,
+   "lon": 37.30337
+  },
+  "72607": {
+   "geonames": 1214953,
+   "place": "Kolang",
+   "lat": 1.8913,
+   "lon": 98.6622
+  },
+  "72644": {
+   "geonames": 2596336,
+   "place": "Tarda",
+   "lat": 31.80802,
+   "lon": -4.60057
+  },
+  "72652": {
+   "geonames": 3394156,
+   "place": "Santa Filomena",
+   "lat": -8.1625,
+   "lon": -40.61556
+  },
+  "73471": {
+   "geonames": 6232229,
+   "place": "Ellerslie",
+   "lat": -36.8982,
+   "lon": 174.81019
+  },
+  "73515": {
+   "geonames": 3446406,
+   "place": "Tiros",
+   "lat": -19.00389,
+   "lon": -45.96444
+  },
+  "73645": {
+   "geonames": 8638951,
+   "place": "Madura Cave",
+   "lat": -31.98365,
+   "lon": 127.0406
+  },
+  "73646": {
+   "geonames": 2449687,
+   "place": "Tihigrin",
+   "lat": 16.71074,
+   "lon": -3.72838
+  },
+  "74066": {
+   "geonames": 1952041,
+   "place": "Punggur",
+   "lat": -5.04146,
+   "lon": 105.27734
+  },
+  "74072": {
+   "geonames": 130524,
+   "place": "Jājarm",
+   "lat": 36.95012,
+   "lon": 56.38005
+  },
+  "77053": {
+   "geonames": 1529251,
+   "place": "Qiquanhu",
+   "lat": 43.16667,
+   "lon": 89.43333
+  },
+  "77162": {
+   "geonames": 2528564,
+   "place": "Tiglit",
+   "lat": 28.48433,
+   "lon": -10.31022
+  },
+  "77793": {
+   "geonames": 4423016,
+   "place": "Cranfield",
+   "lat": 31.54406,
+   "lon": -91.20594
+  },
+  "78154": {
+   "geonames": 1802672,
+   "place": "Longde Chengguanzhen",
+   "lat": 35.6125,
+   "lon": 106.11667
+  },
+  "78517": {
+   "geonames": 2542380,
+   "place": "Messeïed",
+   "lat": 28.01506,
+   "lon": -10.81399
+  },
+  "78732": {
+   "geonames": 1916378,
+   "place": "Tanxi",
+   "lat": 29.62786,
+   "lon": 119.94314
+  },
+  "80034": {
+   "geonames": 13608357,
+   "place": "El Hagounia",
+   "lat": 27.4306,
+   "lon": -12.38957
+  },
+  "80135": {
+   "geonames": 4688667,
+   "place": "El Sauz",
+   "lat": 26.57395,
+   "lon": -98.8717
+  },
+  "80139": {
+   "geonames": 2498305,
+   "place": "El Menia",
+   "lat": 30.57556,
+   "lon": 2.88417
+  },
+  "80484": {
+   "geonames": 229992,
+   "place": "Loro",
+   "lat": 2.23333,
+   "lon": 32.53333
+  },
+  "80489": {
+   "geonames": 2434577,
+   "place": "Bout-el Fil",
+   "lat": 12.5749,
+   "lon": 14.94867
+  },
+  "80722": {
+   "geonames": 6072096,
+   "place": "Menisa",
+   "lat": 53.44028,
+   "lon": -113.45
+  },
+  "82177": {
+   "geonames": 5309625,
+   "place": "La Posa Plain",
+   "lat": 33.59919,
+   "lon": -114.18161
+  },
+  "83276": {
+   "geonames": 1072741,
+   "place": "Ankazomena",
+   "lat": -15.43333,
+   "lon": 47.91667
+  },
+  "83384": {
+   "geonames": 4203466,
+   "place": "Junction City",
+   "lat": 32.60347,
+   "lon": -84.45936
+  },
+  "83979": {
+   "geonames": 127917,
+   "place": "Khāneh Zenyān",
+   "lat": 29.6715,
+   "lon": 52.1484
+  },
+  "84116": {
+   "geonames": 2559101,
+   "place": "Ayt Sawne",
+   "lat": 30.73391,
+   "lon": -6.63138
+  },
+  "84822": {
+   "geonames": 5105441,
+   "place": "Titusville",
+   "lat": 40.30955,
+   "lon": -74.88044
+  },
+  "84823": {
+   "geonames": 4253846,
+   "place": "Amo",
+   "lat": 39.6881,
+   "lon": -86.61361
+  },
+  "85065": {
+   "geonames": 5285675,
+   "place": "Black Silver Mine",
+   "lat": 33.28921,
+   "lon": -113.30602
+  },
+  "85457": {
+   "geonames": 6318024,
+   "place": "Portelândia",
+   "lat": -17.35361,
+   "lon": -52.67861
+  },
+  "85678": {
+   "geonames": 12196203,
+   "place": "Bordj Rhoraffa",
+   "lat": 32.29125,
+   "lon": 8.06812
+  },
+  "86373": {
+   "geonames": 3542840,
+   "place": "Ramón de las Yaguas",
+   "lat": 20.03333,
+   "lon": -75.46667
+  },
+  "86956": {
+   "geonames": 5175496,
+   "place": "Wadsworth",
+   "lat": 41.02561,
+   "lon": -81.72985
+  },
+  "86977": {
+   "geonames": 10432757,
+   "place": "Khalwatnimgaon",
+   "lat": 19.11583,
+   "lon": 76.07436
+  },
+  "87257": {
+   "geonames": 6546946,
+   "place": "Khemis Sidi Yahya",
+   "lat": 33.79851,
+   "lon": -6.2424
+  },
+  "87258": {
+   "geonames": 11838654,
+   "place": "Jatilaba",
+   "lat": -7.05344,
+   "lon": 109.03014
+  }
+ },
+ "region": [
+  87293,
+  87686,
+  81832,
+  78557,
+  79543,
+  74065,
+  74745
+ ],
+ "drop": {
+  "77339": "Only the province of North Sumatra is linked.",
+  "68598": "Only the state of Uttar Pradesh is linked."
+ }
+}
