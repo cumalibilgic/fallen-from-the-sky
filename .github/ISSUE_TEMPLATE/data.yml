@@ -1,0 +1,16 @@
+name: Correct the data
+description: A wrong place, date or weight, or a fall that is missing
+labels: [data]
+body:
+  - type: input
+    id: name
+    attributes: { label: Meteorite, description: "Its name, or the link to its page on the map" }
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes: { label: "What is wrong or missing, and what should it say?" }
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes: { label: Source, description: "Where the correct value is stated" }
+    validations: { required: true }

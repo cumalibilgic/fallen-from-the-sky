@@ -1,0 +1,16 @@
+name: Suggest a story
+description: A fall with something worth telling about the people underneath it
+labels: [story]
+body:
+  - type: input
+    id: name
+    attributes: { label: Meteorite, placeholder: "Peekskill, 1992" }
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes: { label: "What happened?" }
+    validations: { required: true }
+  - type: textarea
+    id: sources
+    attributes: { label: Sources, description: "Links that state each fact. Papers, museums and newspapers of the time are best." }
+    validations: { required: true }
