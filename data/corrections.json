@@ -1,0 +1,34 @@
+{
+  "$comment": "Every manual change made to the raw NASA / Meteoritical Society list. Applied by scripts/build-meteorites.mjs.",
+  "yearShift": {
+    "before": 1582,
+    "add": 1,
+    "reason": "Dates before the 1582 Gregorian reform are one year early in the NASA export. All six witnessed falls from this period that Wikidata also dates (e.g. Ensisheim, 7 November 1492) confirm the offset."
+  },
+  "exclude": [
+    { "id": 32789, "name": "Meridiani Planum", "reason": "Found on Mars by the Opportunity rover; the coordinates are Martian." },
+    { "id": 11469, "name": "Hadley Rille", "reason": "Found on the Moon by Apollo 15; the coordinates are lunar." }
+  ],
+  "year": [
+    { "id": 57150, "name": "Northwest Africa 7701", "from": 2101, "to": null, "reason": "Impossible year. The true value is not known from this source, so it is left blank." }
+  ],
+  "coordinates": [
+    {
+      "prefix": "Yamato ",
+      "from": { "lat": 0, "lon": 35.66667 },
+      "to": { "lat": -71.5, "lon": 35.66667 },
+      "reason": "Yamato meteorites come from the Yamato Mountains, Antarctica. 223 records lost their latitude; the other Yamato records share this longitude at 71.5 S."
+    }
+  ],
+  "add": [
+    {
+      "id": 900001, "name": "Sariçiçek", "class": "Howardite", "mass": 15242, "fell": true, "year": 2015, "lat": 38.90167, "lon": 40.60017,
+      "source": "https://ntrs.nasa.gov/citations/20190002383"
+    },
+    {
+      "id": 900002, "name": "Koblenz (provisional)", "class": "Eucrite-br", "mass": 400, "fell": true, "year": 2026, "lat": 50.34, "lon": 7.55,
+      "source": "https://www.meteoros.de/themen/meteore/meteoriten/der-meteoritenfall-von-koblenz-am-8-maerz-2026",
+      "note": "Not yet in the Meteoritical Bulletin. Coordinates are the Güls district, deliberately not the house."
+    }
+  ]
+}
