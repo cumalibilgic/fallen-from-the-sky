@@ -1,7 +1,7 @@
 import { GROUP_COLOR, GROUP_OF, fold, type Catalog, type Meteorite, type Place } from "../data";
 import type { Format, Lang, Strings } from "../i18n";
 import { sampleName, type Specimen, type StoneViewer } from "../specimen";
-import { STORIES, storyOf } from "../stories";
+import { STORIES, storyOf, storyPath } from "../stories";
 import { h, icon } from "./dom";
 import { sizeFigure } from "./size";
 
@@ -91,7 +91,7 @@ export function record(m: Meteorite, c: Context) {
   const share = h("button", { class: "button" }, icon("link"), h("span", { "aria-live": "polite" }, t.record.share));
   share.addEventListener("click", async () => {
     const text = share.querySelector("span")!;
-    try { await navigator.clipboard.writeText(location.href); text.textContent = t.record.shared; }
+    try { await navigator.clipboard.writeText(story ? new URL(storyPath(story, lang), document.baseURI).href : location.href); text.textContent = t.record.shared; }
     catch { text.textContent = t.record.shareFailed; }
     setTimeout(() => (text.textContent = t.record.share), 2600);
   });

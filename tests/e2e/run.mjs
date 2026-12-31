@@ -54,6 +54,21 @@ const tests = {
     await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Zincire vurulan taş");
     await done();
   },
+  async "gives a shared story its own preview and opens it"() {
+    const { page, context, done } = await visit("?m=18782&lang=tr", { permissions: ["clipboard-read", "clipboard-write"] });
+    await page.click("text=Bağlantıyı kopyala");
+    await page.waitForSelector("text=Bağlantı kopyalandı");
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(link, `${base}story/peekskill/tr/`);
+    const html = await (await context.request.get(link)).text();
+    assert.match(html, /og:title" content="300 dolarlık arabanın şansı"/);
+    const picture = html.match(/og:image" content="[^"]*\/(cards\/[^"]+)"/)[1];
+    assert.match((await context.request.get(base + picture)).headers()["content-type"], /image\/jpeg/);
+    await page.goto(link);
+    await page.waitForSelector("body.is-ready");
+    assert.equal(await heading(page), "300 dolarlık arabanın şansı");
+    await done();
+  },
   async "ignores a link to a meteorite that does not exist"() {
     const { page, done } = await visit("?m=99999999");
     assert.match(await heading(page), /Fallen from/);

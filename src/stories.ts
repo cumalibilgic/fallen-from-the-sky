@@ -208,4 +208,6 @@ export const STORIES: Story[] = [
   },
 ];
 
+/** Address of the page that gives a shared story its own preview. */
+export const storyPath = (s: Story, lang: Lang) => `story/${s.slug}/${lang === "en" ? "" : `${lang}/`}`;
 export const storyOf = (id: number) => STORIES.find((s) => s.id === id);

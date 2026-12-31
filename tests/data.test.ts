@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Catalog, fold, GROUP_OF, type Place, type RawFile } from "../src/data";
 import { ballCm, referenceFor } from "../src/size";
@@ -89,6 +89,9 @@ describe("timeline", () => {
     expect(steps[0].year).toBe(861);
     expect(steps.at(-1)!.total).toBe(catalog.witnessed.length);
     expect(steps.every((s, i) => s.falls.length > 0 && (i === 0 || s.year > steps[i - 1].year))).toBe(true);
+  });
+  it("has a link preview picture for every story", () => {
+    for (const s of STORIES) expect(existsSync(new URL(`../public/cards/${s.slug}.jpg`, import.meta.url)), `preview picture of ${s.slug}`).toBe(true);
   });
   it("plays in under a minute and a half", () => {
     const told = new Set(STORIES.map((s) => s.id));
