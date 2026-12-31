@@ -1,7 +1,6 @@
 /** GeoNames cities15000 -> public/data/places.json: all 81 Turkish provincial seats, capitals and large cities. */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { unzip } from "./unzip.mjs";
 
 const cache = new URL("../.cache/", import.meta.url);
 const source = new URL("cities15000.txt", cache);
@@ -11,10 +10,7 @@ if (!existsSync(source)) {
   const res = await fetch("https://download.geonames.org/export/dump/cities15000.zip");
   if (!res.ok) throw new Error(`GeoNames answered ${res.status}`);
   writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
-  // bsdtar (Windows, macOS) reads zip files; most Linux systems have unzip.
-  const tool = process.platform === "linux" ? ["unzip", ["-oq", fileURLToPath(zip), "-d", fileURLToPath(cache)]]
-    : ["tar", ["-xf", fileURLToPath(zip), "-C", fileURLToPath(cache)]];
-  execFileSync(tool[0], tool[1]);
+  unzip(zip, cache);
 }
 
 const MIN_POPULATION = 250_000;
