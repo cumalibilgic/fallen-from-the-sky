@@ -29,6 +29,7 @@ const hash = (x: number, y: number, z: number, seed: number) => {
   h = Math.imul(h ^ (h >>> 13), 1103515245);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const fade = (t: number) => t * t * (3 - 2 * t);
 function noise(p: Vector3, scale: number, seed: number) {
   const x = p.x * scale, y = p.y * scale, z = p.z * scale;
@@ -44,7 +45,7 @@ function noise(p: Vector3, scale: number, seed: number) {
 /** A stone with a dark fusion crust, thumbprint-like hollows and one broken face showing the inside. */
 function makeStone(m: Meteorite): Mesh {
   const seed = m.id;
-  const geometry = mergeVertices(new IcosahedronGeometry(1, 72).deleteAttribute("uv").deleteAttribute("normal"));
+  const geometry = mergeVertices(new IcosahedronGeometry(1, 110).deleteAttribute("uv").deleteAttribute("normal"));
   const pos = geometry.getAttribute("position") as BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
   const rnd = (i: number) => hash(i, 7, 13, seed);
@@ -54,8 +55,9 @@ function makeStone(m: Meteorite): Mesh {
   const broken = { n: new Vector3(0.45, 0.3, 0.85).normalize(), d: 0.6 };
   const stretch = new Vector3(1.05 + rnd(1) * 0.3, 0.78 + rnd(2) * 0.2, 0.9 + rnd(3) * 0.2);
   const metal = m.kind === "stonyIron";
-  const inside = new Color(metal ? "#8d8f8c" : m.kind === "achondrite" ? "#a9a597" : "#8f887a");
-  const crust = new Color("#1d1916"), rust = new Color("#4a2f1f"), fleck = new Color(metal ? "#8f9a2c" : "#c9c1ad");
+  const inside = new Color(metal ? "#77796f" : m.kind === "achondrite" ? "#8f8b7e" : "#6f6a5f");
+  const bead = new Color(metal ? "#7f8a1f" : "#a79c86"), dark = new Color("#38342d"), shine = new Color("#d9d5c6");
+  const crust = new Color("#181512"), worn = new Color("#3a2a20");
   const p = new Vector3(), dir = new Vector3(), c = new Color();
   for (let i = 0; i < pos.count; i++) {
     dir.fromBufferAttribute(pos, i).normalize();
@@ -64,17 +66,33 @@ function makeStone(m: Meteorite): Mesh {
       const k = dir.dot(f.n);
       if (k > 0) r = Math.min(r, f.d / k + 0.02);
     }
-    const hollows = Math.abs(noise(dir, 3.1, seed) - 0.5) * 0.16 + (noise(dir, 7, seed + 1) - 0.5) * 0.035;
-    r += hollows - 0.05;
-    const cut = dir.dot(broken.n) > 0 ? broken.d / dir.dot(broken.n) + (noise(dir, 9, seed + 5) - 0.5) * 0.09 : 9;
+    r += Math.abs(noise(dir, 3.1, seed) - 0.5) * 0.16 + (noise(dir, 7, seed + 1) - 0.5) * 0.035 - 0.05;
+    const toward = dir.dot(broken.n);
+    let cut = 9;
+    if (toward > 0) {
+      // Sampled in space, not by direction, so the grain is not stretched towards the middle.
+      p.copy(dir).multiplyScalar(broken.d / toward);
+      cut = broken.d / toward + (noise(p, 3.5, seed + 5) - 0.5) * 0.17 + (noise(p, 11, seed + 8) - 0.5) * 0.06 + (noise(p, 34, seed + 9) - 0.5) * 0.018;
+    }
     const open = cut < r;
-    r = Math.min(r, cut) + (noise(dir, open ? 34 : 26, seed + 2) - 0.5) * (open ? 0.022 : 0.008);
-    p.copy(dir).multiplyScalar(r).multiply(stretch);
-    pos.setXYZ(i, p.x, p.y, p.z);
+    if (open) r = cut;
+    p.copy(dir).multiplyScalar(r);
     if (open) {
-      const beads = noise(dir, 30, seed + 3);
-      c.copy(inside).lerp(fleck, beads > 0.62 ? Math.min(1, (beads - 0.62) * 6) : 0).multiplyScalar(0.72 + noise(dir, 16, seed + 4) * 0.45);
-    } else c.copy(crust).lerp(rust, Math.max(0, noise(dir, 4.5, seed + 6) - 0.45) * 0.9).multiplyScalar(0.8 + noise(dir, 40, seed + 7) * 0.5);
+      const size = metal ? 11 : 21;
+      const beads = noise(p, size, seed + 3), veins = Math.abs(noise(p, 6, seed + 4) - 0.5);
+      c.copy(inside).lerp(bead, clamp((beads - 0.58) * 7) * 0.8).lerp(dark, clamp((0.36 - beads) * 6) * 0.6);
+      if (veins < 0.012) c.lerp(dark, 0.6);
+      if (noise(p, 47, seed + 6) > 0.86) c.lerp(shine, 0.65);
+      c.multiplyScalar(0.5 + noise(p, 60, seed + 7) * 0.36);
+    } else {
+      // A thin rim of crust thins out next to the break.
+      r += (noise(p, 24, seed + 2) - 0.5) * 0.012 + (noise(p, 58, seed + 10) - 0.5) * 0.007;
+      p.copy(dir).multiplyScalar(r);
+      c.copy(crust).lerp(worn, clamp((noise(p, 3.4, seed + 6) - 0.5) * 2.2) + (cut - r < 0.03 ? 0.4 : 0));
+      c.multiplyScalar(0.75 + noise(p, 52, seed + 7) * 0.6);
+    }
+    p.multiply(stretch);
+    pos.setXYZ(i, p.x, p.y, p.z);
     c.toArray(colors, i * 3);
   }
   geometry.setAttribute("color", new BufferAttribute(colors, 3));
@@ -147,7 +165,7 @@ export class StoneViewer {
         scene.position.sub(box.getCenter(new Vector3()));
         const holder = new Mesh();
         holder.add(scene);
-        holder.scale.setScalar(2.1 / longest);
+        holder.scale.setScalar(2.45 / longest);
         return { object: holder, widthCm: longest * 100 };
       });
       hit.catch(() => this.cache.delete(id));
